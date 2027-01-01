@@ -9,6 +9,8 @@ class DracoBackend extends ChangeNotifier {
   static const _historyKey = 'draco_calculator_history_v1';
   static const _memoryKey = 'draco_calculator_memory_v1';
   static const _maxHistory = 60;
+  static const maxLocalDataBytes = 5 * 1024 * 1024;
+  static const _maxExpressionLength = 4096;
 
   String expression = '';
   String result = '0';
@@ -25,6 +27,75 @@ class DracoBackend extends ChangeNotifier {
   }
 
   bool get hasMemory => memory != 0;
+
+  /// Approximate serialized local calculator data, excluding OS preference overhead.
+  int get estimatedPersistentBytes => utf8.encode(exportLocalBackup()).length;
+
+  String exportLocalBackup() => const JsonEncoder.withIndent('  ').convert({
+        'backupVersion': 1,
+        'app': 'Draco Calculator',
+        'exportedAt': DateTime.now().toIso8601String(),
+        'memory': memory,
+        'history': history.map((entry) => entry.toJson()).toList(),
+      });
+
+  /// Restores a validated local backup. Newest entries are retained within the
+  /// 60-entry history limit; malformed entries are ignored safely.
+  int importLocalBackup(String source, {bool merge = true}) {
+    if (utf8.encode(source).length > maxLocalDataBytes) {
+      throw const FormatException('Backup exceeds the 5 MB local-data limit.');
+    }
+
+    final decoded = jsonDecode(source);
+    if (decoded is! Map<String, dynamic> || decoded['backupVersion'] != 1) {
+      throw const FormatException('Unsupported or invalid Draco Calculator backup.');
+    }
+    final rawHistory = decoded['history'];
+    if (rawHistory is! List<dynamic>) {
+      throw const FormatException('The backup does not contain a valid history list.');
+    }
+
+    final imported = <HistoryEntry>[];
+    for (final raw in rawHistory) {
+      if (raw is! Map<String, dynamic>) continue;
+      try {
+        final entry = HistoryEntry.fromJson(raw);
+        if (entry.expression.isEmpty ||
+            entry.expression.length > _maxExpressionLength ||
+            entry.result.length > _maxExpressionLength) {
+          continue;
+        }
+        imported.add(entry);
+      } catch (_) {
+        // A damaged row must not prevent the remaining backup from restoring.
+      }
+    }
+
+    if (rawHistory.isNotEmpty && imported.isEmpty) {
+      throw const FormatException('No valid calculations were found in this backup.');
+    }
+
+    final merged = <String, HistoryEntry>{};
+    if (merge) {
+      for (final item in history) {
+        merged[item.id] = item;
+      }
+    }
+    for (final item in imported) {
+      merged[item.id] = item;
+    }
+    history = merged.values.toList()
+      ..sort((a, b) => b.timestamp.compareTo(a.timestamp));
+    history = history.take(_maxHistory).toList();
+
+    final importedMemory = decoded['memory'];
+    if (importedMemory is num && importedMemory.toDouble().isFinite) {
+      memory = importedMemory.toDouble();
+    }
+    _persist();
+    notifyListeners();
+    return imported.length;
+  }
 
   Future<void> _hydrate() async {
     try {
@@ -47,10 +118,14 @@ class DracoBackend extends ChangeNotifier {
   Future<void> _persist() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(
-        _historyKey,
-        jsonEncode(history.map((e) => e.toJson()).toList()),
-      );
+      final safeHistory = List<HistoryEntry>.of(history);
+      String serialized = jsonEncode(safeHistory.map((e) => e.toJson()).toList());
+      while (utf8.encode(serialized).length > maxLocalDataBytes && safeHistory.isNotEmpty) {
+        safeHistory.removeLast();
+        serialized = jsonEncode(safeHistory.map((e) => e.toJson()).toList());
+      }
+      history = safeHistory;
+      await prefs.setString(_historyKey, serialized);
       await prefs.setDouble(_memoryKey, memory);
     } catch (_) {
       // Ignore storage failures
@@ -75,6 +150,12 @@ class DracoBackend extends ChangeNotifier {
   }
 
   void appendToken(String token) {
+    if (!justEvaluated && expression.length + token.length > _maxExpressionLength) {
+      error = 'Expression is too long. Clear or shorten it to continue.';
+      errorDetail = null;
+      notifyListeners();
+      return;
+    }
     final isOp = ['+', '-', '×', '÷', '*', '/', '^'].contains(token);
     if (justEvaluated) {
       if (isOp) {
@@ -86,7 +167,7 @@ class DracoBackend extends ChangeNotifier {
       }
       justEvaluated = false;
     } else if (token == '.' &&
-        (expression.isEmpty || RegExp(r'[+-×÷*/^(s]$').hasMatch(expression))) {
+        (expression.isEmpty || RegExp(r'[+\-×÷*/^(\s]$').hasMatch(expression))) {
       expression += '0.';
     } else if (isOp && expression.isEmpty && token != '-') {
       expression = '${result.replaceAll(',', '')}$token';
@@ -110,7 +191,7 @@ class DracoBackend extends ChangeNotifier {
       return;
     }
     final fnMatch = RegExp(
-      r'(asin|acos|atan|sinh|cosh|tanh|sqrt|cbrt|log2|floor|ceil|fact|sin|cos|tan|log|abs|exp|ln)($',
+      r'(asin|acos|atan|sinh|cosh|tanh|sqrt|cbrt|log2|floor|ceil|fact|sin|cos|tan|log|abs|exp|ln)\($',
     ).firstMatch(expression);
     if (fnMatch != null) {
       expression = expression.substring(0, expression.length - fnMatch.group(0)!.length);

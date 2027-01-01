@@ -1,5 +1,5 @@
 import 'dart:math' as math;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../backend/draco_evaluator.dart';
 import '../backend/draco_i18n.dart';
 import '../backend/draco_models.dart';
@@ -369,7 +369,8 @@ class _CurrencyConverterViewState extends State<CurrencyConverterView> {
             children: [
               Expanded(
                 child: DropdownButtonFormField<String>(
-                  value: _from,
+                  key: ValueKey('cur_from_$_from'),
+                  initialValue: _from,
                   items: codes.map((c) => DropdownMenuItem(value: c, child: Text(c))).toList(),
                   onChanged: (v) => setState(() => _from = v ?? _from),
                   decoration: const InputDecoration(labelText: 'From', isDense: true),
@@ -378,7 +379,8 @@ class _CurrencyConverterViewState extends State<CurrencyConverterView> {
               const SizedBox(width: 12),
               Expanded(
                 child: DropdownButtonFormField<String>(
-                  value: _to,
+                  key: ValueKey('cur_to_$_to'),
+                  initialValue: _to,
                   items: codes.map((c) => DropdownMenuItem(value: c, child: Text(c))).toList(),
                   onChanged: (v) => setState(() => _to = v ?? _to),
                   decoration: const InputDecoration(labelText: 'To', isDense: true),

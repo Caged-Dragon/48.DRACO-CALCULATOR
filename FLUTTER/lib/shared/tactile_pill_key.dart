@@ -1,5 +1,5 @@
 import 'dart:math' as math;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'draco_theme.dart';
 
@@ -112,7 +112,7 @@ class _TactilePillKeyState extends State<TactilePillKey> with TickerProviderStat
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final rippleColor = widget.isEquals
         ? const Color(0x99FFFFFF)
-        : (isDark ? const Color(0x47FFFFFF) : tokens.brand.withOpacity(0.28));
+        : (isDark ? const Color(0x47FFFFFF) : tokens.brand.withValues(alpha: 0.28));
 
     final gradient = widget.isEquals
         ? LinearGradient(
@@ -153,12 +153,12 @@ class _TactilePillKeyState extends State<TactilePillKey> with TickerProviderStat
                 border: Border.all(
                   color: widget.isEquals
                       ? const Color(0x55FFFFFF)
-                      : (widget.isHighlighted ? tokens.brand.withOpacity(0.65) : tokens.keyBorder),
+                      : (widget.isHighlighted ? tokens.brand.withValues(alpha: 0.65) : tokens.keyBorder),
                 ),
                 boxShadow: [
                   BoxShadow(
                     color: widget.isEquals
-                        ? tokens.brand.withOpacity(isDark ? 0.35 : 0.28)
+                        ? tokens.brand.withValues(alpha: isDark ? 0.35 : 0.28)
                         : const Color(0x2E000000),
                     blurRadius: _pressed ? 4 : 12,
                     offset: Offset(0, _pressed ? 2 : 5),
@@ -200,9 +200,10 @@ class _MultiRipplePainter extends CustomPainter {
     final maxR = math.sqrt(size.width * size.width + size.height * size.height) * 0.95;
     for (final wave in ripples) {
       final t = Curves.easeOutCubic.transform(wave.controller.value);
-      final opacity = (1.0 - wave.controller.value).clamp(0.0, 1.0);
+      final opacity = (1.0 - wave.controller.value).clamp(0.0, 1.0).toDouble();
+      final effectiveOpacity = (wave.color.a * opacity).clamp(0.0, 1.0).toDouble();
       final paint = Paint()
-        ..color = wave.color.withOpacity(wave.color.opacity * opacity)
+        ..color = wave.color.withValues(alpha: effectiveOpacity)
         ..style = PaintingStyle.fill;
       canvas.drawCircle(wave.origin, maxR * t, paint);
     }

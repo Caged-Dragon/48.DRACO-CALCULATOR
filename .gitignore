@@ -1,23 +1,73 @@
-node_modules/
+# ---------------- Flutter / Dart ----------------
+.dart_tool/
+.packages
+.pub/
+.pub-cache/
+.flutter-plugins
+.flutter-plugins-dependencies
 build/
-dist/
 coverage/
-.DS_Store
-*.log
+*.symbols
+app.*.map.json
+
+# ---------------- Android ----------------
+**/android/.gradle/
+**/android/.kotlin/
+**/android/captures/
+**/android/local.properties
+**/android/gradlew
+**/android/gradlew.bat
+**/android/gradle/wrapper/gradle-wrapper.jar
+**/android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java
+**/android/app/debug/
+**/android/app/profile/
+**/android/app/release/
+
+# ---------------- Windows ----------------
+**/windows/flutter/ephemeral/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+.vs/
+
+# ---------------- Web output (WEB/ itself is committed for Vercel) ----------------
+WEB/canvaskit/
+WEB/flutter.js.map
+WEB/.last_build_id
+.vercel/
+
+# ---------------- Secrets and signing: never commit ----------------
+key.properties
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.key
 .env
 .env.*
 !.env.example
-*.keystore
-*.jks
-key.properties
-local.properties
-FLUTTER/.dart_tool/
-FLUTTER/.flutter-plugins*
-FLUTTER/.packages
-FLUTTER/build/
-FLUTTER/windows/flutter/ephemeral/
+
+# ---------------- Installers and archives ----------------
 *.apk
 *.aab
 *.exe
+*.msi
+*.msix
 *.zip
-!WEB/
+# The only two installers the website serves
+!WEB/downloads/DRACO-CALCULATOR.apk
+!WEB/downloads/DRACO-CALCULATOR-DESKTOP.exe
+
+# ---------------- Editors, OS, logs ----------------
+.idea/
+*.iml
+.vscode/
+.aistudio/
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.log
+*.tmp
+*.bak

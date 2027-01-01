@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import '../backend/draco_backend.dart';
 import '../backend/draco_i18n.dart';
@@ -149,7 +149,7 @@ class _HistoryDrawerState extends State<HistoryDrawer> {
                   : ListView.separated(
                       padding: const EdgeInsets.fromLTRB(12, 0, 12, 14),
                       itemCount: items.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 6),
+                      separatorBuilder: (_, _) => const SizedBox(height: 6),
                       itemBuilder: (context, index) {
                         final item = items[index];
                         final copied = _copiedId == item.id;

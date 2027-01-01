@@ -1,19 +1,104 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <base href="/">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Draco Calculator — scientific, graphing, and converter suite." />
+  <meta name="description" content="Draco Calculator by CAGED_DRAGON: scientific, graphing, and converter calculator." />
   <meta name="theme-color" content="#C2410C" />
-  <title>Draco Calculator</title>
+  <meta name="application-name" content="Draco Calculator" />
+  <meta name="author" content="CAGED_DRAGON" />
+  <meta name="publisher" content="CAGED_DRAGON" />
+  <title>Draco Calculator | CAGED_DRAGON</title>
   <link rel="icon" type="image/png" href="favicon.png" />
+  <link rel="apple-touch-icon" href="icons/Icon-192.png" />
   <link rel="manifest" href="manifest.json" />
+  <style>
+    :root { color-scheme: dark; --dc-accent: #f97316; --dc-panel: #151b25; --dc-border: #344052; }
+    #dc-install-trigger { position: fixed; z-index: 9998; right: max(18px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom)); border: 0; border-radius: 999px; padding: 13px 19px; color: #fff; background: linear-gradient(135deg,#f97316,#c2410c); box-shadow: 0 8px 28px #0008; font: 700 14px/1.2 system-ui,sans-serif; cursor: pointer; }
+    #dc-install-trigger:focus-visible, #dc-install-dialog button:focus-visible, #dc-install-dialog a:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+    #dc-install-dialog { width: min(92vw, 440px); max-width: 440px; padding: 0; border: 1px solid var(--dc-border); border-radius: 22px; color: #edf2f8; background: var(--dc-panel); box-shadow: 0 24px 80px #000a; font: 15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif; }
+    #dc-install-dialog::backdrop { background: #050912bd; backdrop-filter: blur(4px); }
+    .dc-install-head { padding: 22px 24px 8px; }
+    .dc-install-kicker { color: #fb923c; font-size: 11px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+    .dc-install-title { margin: 5px 0 4px; font-size: 23px; line-height: 1.2; }
+    .dc-install-copy { margin: 0; color: #aeb9c8; }
+    .dc-install-options { display: grid; gap: 10px; padding: 18px 24px 12px; }
+    .dc-install-option { display: flex; align-items: center; gap: 13px; width: 100%; min-height: 66px; padding: 12px 14px; border: 1px solid var(--dc-border); border-radius: 15px; color: inherit; background: #202938; text-align: left; text-decoration: none; cursor: pointer; }
+    .dc-install-option:hover { border-color: #fb923c; background: #293548; }
+    .dc-install-option[aria-disabled="true"] { opacity: .42; cursor: not-allowed; }
+    .dc-install-icon { display: grid; width: 40px; height: 40px; flex: 0 0 40px; place-items: center; border-radius: 12px; color: #fed7aa; background: #7c2d124d; font-size: 20px; }
+    .dc-install-option strong { display: block; font-size: 15px; }
+    .dc-install-option small { display: block; margin-top: 2px; color: #aeb9c8; font-size: 12px; }
+    #dc-install-status { min-height: 34px; padding: 2px 24px 12px; color: #cbd5e1; font-size: 12px; }
+    .dc-install-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 13px 24px 18px; border-top: 1px solid #344052; color: #8e9bad; font-size: 11px; }
+    .dc-install-close { padding: 8px 14px; border: 1px solid #445168; border-radius: 10px; color: #e2e8f0; background: transparent; font: inherit; cursor: pointer; }
+    @media (prefers-reduced-motion: no-preference) { #dc-install-dialog[open] { animation: dc-pop .16s ease-out; } @keyframes dc-pop { from { opacity: 0; transform: translateY(8px) scale(.985); } to { opacity: 1; transform: none; } } }
+  </style>
 </head>
-<body style="margin:0;background:#0D1117;color:#F8FAFC;font-family:system-ui,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;text-align:center;padding:24px;">
-  <div>
-    <img src="icons/Icon-192.png" alt="Draco Calculator" width="72" height="72" style="border-radius:18px;margin-bottom:16px;" />
-    <h1 style="margin:0 0 8px;font-size:22px;">Draco Calculator</h1>
-    <p style="margin:0;color:#94A3B8;font-size:14px;">Run <code>DRACO_CALCULATOR_v4.ps1</code> locally to populate this folder with the compiled Flutter Web release build.</p>
-  </div>
+<body>
+  <button id="dc-install-trigger" type="button" aria-haspopup="dialog" aria-controls="dc-install-dialog">↓ Install app</button>
+  <dialog id="dc-install-dialog" aria-labelledby="dc-install-title">
+    <div class="dc-install-head">
+      <div class="dc-install-kicker">CAGED_DRAGON</div>
+      <h1 id="dc-install-title" class="dc-install-title">Install Draco Calculator</h1>
+      <p class="dc-install-copy">Choose your device. We’ll download the matching CAGED_DRAGON installer.</p>
+    </div>
+    <div class="dc-install-options">
+      <a class="dc-install-option" id="dc-install-windows" href="downloads/DRACO-CALCULATOR-DESKTOP.exe" download>
+        <span class="dc-install-icon" aria-hidden="true">▣</span><span><strong>Windows</strong><small>64-bit installer (.exe)</small></span>
+      </a>
+      <a class="dc-install-option" id="dc-install-android" href="downloads/DRACO-CALCULATOR.apk" download>
+        <span class="dc-install-icon" aria-hidden="true">◈</span><span><strong>Android</strong><small>Android installer (.apk)</small></span>
+      </a>
+    </div>
+    <div id="dc-install-status" role="status" aria-live="polite">The download starts when you choose a platform. Open the downloaded installer and approve the operating-system installation prompt.</div>
+    <div class="dc-install-foot"><span>Publisher: CAGED_DRAGON · English / தமிழ்</span><button class="dc-install-close" id="dc-install-close" type="button">Close</button></div>
+  </dialog>
+  <script>
+    (() => {
+      const dialog = document.getElementById('dc-install-dialog');
+      const trigger = document.getElementById('dc-install-trigger');
+      const close = document.getElementById('dc-install-close');
+      const status = document.getElementById('dc-install-status');
+      const windowsLink = document.getElementById('dc-install-windows');
+      const androidLink = document.getElementById('dc-install-android');
+      const setAvailability = (link, available, message) => {
+        if (!available) {
+          link.setAttribute('aria-disabled', 'true');
+          link.removeAttribute('href');
+          link.removeAttribute('download');
+          link.addEventListener('click', event => event.preventDefault());
+          link.querySelector('small').textContent = message || 'Installer not published yet';
+        }
+      };
+      fetch('downloads/installers.json', { cache: 'no-store' })
+        .then(response => response.ok ? response.json() : Promise.reject(new Error('not available')))
+        .then(data => {
+          setAvailability(windowsLink, Boolean(data.windows && data.windows.available), data.windows && data.windows.message);
+          setAvailability(androidLink, Boolean(data.android && data.android.available), data.android && data.android.message);
+          if (!(data.windows && data.windows.available) && !(data.android && data.android.available)) {
+            status.textContent = 'Installers are not published yet. The web calculator remains available here.';
+          }
+        })
+        .catch(() => {
+          setAvailability(windowsLink, false, 'Installer not published yet');
+          setAvailability(androidLink, false, 'Installer not published yet');
+          status.textContent = 'Installers are not published yet. The web calculator remains available here.';
+        });
+      const ua = navigator.userAgent || '';
+      const preferred = /Android/i.test(ua) ? androidLink : (/Windows/i.test(ua) ? windowsLink : null);
+      if (preferred && preferred.parentElement) preferred.parentElement.prepend(preferred);
+      trigger.addEventListener('click', () => dialog.showModal());
+      close.addEventListener('click', () => dialog.close());
+      dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+      [windowsLink, androidLink].forEach(link => link.addEventListener('click', () => {
+        if (link.hasAttribute('aria-disabled')) return;
+        const target = link === windowsLink ? 'Windows' : 'Android';
+        status.textContent = `${target} download started. When it finishes, open the downloaded file and approve installation. Your browser will not allow a website to launch installers automatically.`;
+      }));
+    })();
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

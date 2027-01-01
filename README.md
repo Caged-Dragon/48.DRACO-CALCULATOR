@@ -1,44 +1,53 @@
-# Draco Calculator
+# DRACO CALCULATOR
 
-Multi-platform Flutter calculator suite built under the **CAGED_DRAGON** standard repository structure (Condition 05). Windows, Android, and Web share a single pure Dart calculation backend (`FLUTTER/lib/backend/`) while keeping each platform frontend strictly isolated under `FLUTTER/lib/frontends/`.
+**Publisher: CAGED_DRAGON**
 
-> **Scope note:** Offline-first build created per owner instruction with database, cloud sync, OAuth, and account-management features intentionally excluded.
+DRACO Calculator is an offline-first Flutter calculator for Android, Windows and the web. The shared Dart backend powers scientific evaluation, graphing, conversions, history and bilingual English/தமிழ் interfaces. No account, profile or cloud database is required.
 
-## Capabilities
+## Build quickly
 
-- **Frameless Floating Pill Keypad** — Tactile radial-pillow keys with pointer-origin ripple waves, spring-overshoot bounce, smooth 4×5 ↔ 5×7 scientific mode fade, `inv` toggle, and `rad`/`deg` highlights.
-- **Expression Error Diagnostics** — Detects unmatched parentheses, duplicate/leading/trailing operators, invalid decimals, unsupported symbols, misspelled functions (e.g. `sni` → `sin`), and math domain errors (`÷0`, `√(-x)`, `log(-x)`, `asin(2)`, `tan(90°)`, negative/decimal factorial, overflow) with bilingual reasons, offending-character highlight, and one-click fixes.
-- **Interactive Graphing Calculator + PNG Export** — Plots up to 6 color-coded functions with dashed derivative curve `f'(x)`, zoom/pan, `RAD`/`DEG`, auto Y-fit, presets, live equation error diagnostics, and high-resolution PNG snapshot export (2400×1500 Web / 3× `RepaintBoundary` Flutter).
-- **Compact Unit & Financial Converters** — Temperature (°C, °F, K, °R), Pressure (8 units), Area (10 units), Length, Mass, Data, Time, Volume, Energy (smart scientific notation e.g. `25 J → kWh = 6.9444e-6`), Currency (offline rates), BMI, Age, Discount, Loan/EMI, and Percentage.
-- **History Drawer** — Searchable local history (capped at 60 entries), live count badge, click-to-recall, copy, delete single item, and Clear All with Undo.
-- **Themes & Languages** — Independent **Classic** (free) / **DRACO** theme families × **Light / Dark / Follow System**; complete offline **English (`en`)** and **தமிழ் (`ta`)** localization.
-- **Floating Section Layout** — Fixed tiled Draco emblem backdrop, draggable resize handles, triple-tap maximize/restore, and Escape exit.
+Requirements: Flutter 3.50+, Android SDK/JDK 17+ for Android, Visual Studio with Desktop development with C++ for Windows, and Inno Setup 6 to produce a Windows Setup.exe.
 
-## Standard Repository Structure
-
-```
-DRACO_CALCULATOR/
-├── ASSETS/               # DRACO_CALCULATOR_OFFICIAL_LOGO.JPG (sample — replaceable), APP_ICON.PNG, FAVICON.PNG
-├── FLUTTER/              # Complete Flutter codebase (android/, windows/, web/, ASSETS/, lib/, test/, integration_test/, DOCS/)
-├── WEB/                  # Compiled Flutter Web codebase for Vercel
-├── .gitignore
-├── README.md             # Maintained doc 1/6
-└── vercel.json
-```
-
-## Quick Start
+From the repository root:
 
 ```powershell
-# Run locally from Downloads (Windows PowerShell 5.1+)
-& (Join-Path $env:USERPROFILE 'Downloads\DRACO_CALCULATOR_v4.ps1')
-```
-
-Manual development commands:
-
-```bash
-cd FLUTTER
+Set-Location FLUTTER
 flutter pub get
-flutter run -d windows -t lib/main_windows.dart
-flutter run -d android -t lib/main_android.dart
-flutter run -d chrome  -t lib/main_web.dart
+flutter analyze --no-fatal-infos --fatal-warnings
+flutter test
+flutter build web --release -t lib/main_web.dart
+flutter build apk --release -t lib/main_android.dart
+flutter build windows --release -t lib/main_windows.dart
 ```
+
+Or run the release automation from any PowerShell directory:
+
+```powershell
+.\BUILD_DRACO_CALCULATOR.ps1
+```
+
+The release script builds the website in `WEB/` and publishes only the two installer files directly in `WEB/downloads/`: `DRACO-CALCULATOR.apk` and `DRACO-CALCULATOR-DESKTOP.exe`. Temporary Windows staging files are kept outside the repository and removed after packaging. No duplicate APK, AAB, EXE or portable ZIP is copied into the codebase.
+
+## Android signing
+
+For a publishable APK, place a private keystore and `key.properties` outside the repository under `D:\PRODUCT_KEYS\DRACO-CALCULATOR`. Use `-RequireAndroidSigning` to stop the build unless production signing is configured. Never commit the keystore or passwords. A debug-signed APK is for testing only and is not exposed by the website installer links.
+
+## Website installation popup
+
+The website's **Install app** popup downloads `WEB/downloads/DRACO-CALCULATOR.apk` for Android or `WEB/downloads/DRACO-CALCULATOR-DESKTOP.exe` for Windows. Each option is enabled only when its real installer exists and `WEB/downloads/installers.json` marks it available. Android installation and Windows setup both require the user to open the downloaded file and approve the operating system's installer prompt. Browsers intentionally do not let a website silently launch an EXE or APK after download. The website also supports normal browser/PWA installation where the browser offers it.
+
+## Size
+
+The release script runs `flutter clean` after a successful build (use `-KeepBuildCache` to skip it). `WEB/canvaskit/` is not kept because Flutter loads CanvasKit from Google's CDN, so the website needs internet access to start.
+
+## Project layout
+
+- `FLUTTER/`: complete Flutter source, platform runners, assets, tests and documentation.
+- `WEB/`: deployable Flutter web output, installer popup and the two canonical installer filenames under `WEB/downloads/` (only after successful builds).
+- `FLUTTER/ASSETS/`: app icon and official logo.
+- `BUILD_DRACO_CALCULATOR.ps1`: local multi-platform build automation.
+- `vercel.json`: web deployment routing.
+
+## License
+
+All product branding and supplied assets remain the property of their respective owners. Add the appropriate distribution license before public redistribution.

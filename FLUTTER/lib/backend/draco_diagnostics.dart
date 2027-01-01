@@ -77,7 +77,7 @@ ExpressionDiagnostic? diagnoseExpressionStructure(
   final allowedVars = allowedVariables.map((e) => e.toLowerCase()).toSet();
 
   // 1. Unsupported characters
-  final validCharRe = RegExp(r'[0-9a-zA-Z_.,+-*/^%!()sπφ√∛]');
+  final validCharRe = RegExp(r'[0-9a-zA-Z_.,+\-*/^%!()\sπφ√∛]');
   for (var i = 0; i < scan.length; i++) {
     final ch = scan[i];
     if (!validCharRe.hasMatch(ch)) {
@@ -99,7 +99,7 @@ ExpressionDiagnostic? diagnoseExpressionStructure(
   }
 
   // 2. Multiple decimals in one number
-  final badDec = RegExp(r'd*.d*.[d.]*').firstMatch(scan);
+  final badDec = RegExp(r'\d*\.\d*\.[\d.]*').firstMatch(scan);
   if (badDec != null) {
     final tok = badDec.group(0)!;
     final firstDot = tok.indexOf('.');
@@ -121,7 +121,7 @@ ExpressionDiagnostic? diagnoseExpressionStructure(
   }
 
   // 3. Empty parentheses ()
-  final emptyP = RegExp(r'(s*)').firstMatch(scan);
+  final emptyP = RegExp(r'\(\s*\)').firstMatch(scan);
   if (emptyP != null) {
     final before = scan.substring(0, emptyP.start).trimRight();
     final fn = RegExp(r'([a-zA-Z_√∛]+)$').firstMatch(before)?.group(1);
@@ -201,7 +201,7 @@ ExpressionDiagnostic? diagnoseExpressionStructure(
   }
 
   // 6. Missing operand before % or !
-  final badPost = RegExp(r'([+-*/^(])s*([%!])').firstMatch(scan);
+  final badPost = RegExp(r'([+\-*/^(])\s*([%!])').firstMatch(scan);
   if (badPost != null) {
     final opPos = badPost.start + badPost.group(0)!.length - 1;
     final sym = trimmed[opPos];
@@ -221,7 +221,7 @@ ExpressionDiagnostic? diagnoseExpressionStructure(
   }
 
   // 7. Trailing operator
-  if (RegExp(r'[+-*/^]$').hasMatch(scan)) {
+  if (RegExp(r'[+\-*/^]$').hasMatch(scan)) {
     final lastIdx = trimmed.length - 1;
     final sym = trimmed[lastIdx];
     final fixed = trimmed.substring(0, lastIdx).trimRight();
@@ -368,7 +368,7 @@ ExpressionDiagnostic? diagnoseExpression(
   }
   if (lower.contains('square root of negative')) {
     final fixed = raw.replaceFirstMapped(
-      RegExp(r'(sqrt|√)s*(s*[−-]'),
+      RegExp(r'(sqrt|√)\s*\(\s*[−\-]'),
       (m) => '${m.group(1)}(',
     );
     return ExpressionDiagnostic(
@@ -386,7 +386,7 @@ ExpressionDiagnostic? diagnoseExpression(
   }
   if (lower.contains('logarithm requires positive')) {
     final fixed = raw.replaceFirstMapped(
-      RegExp(r'(log2|log|ln)s*(s*[−-]', caseSensitive: false),
+      RegExp(r'\b(log2|log|ln)\s*\(\s*[−\-]', caseSensitive: false),
       (m) => '${m.group(1)}(',
     );
     return ExpressionDiagnostic(

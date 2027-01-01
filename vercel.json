@@ -1,7 +1,10 @@
 {
-  "buildCommand": "",
+  "version": 2,
   "outputDirectory": "WEB",
-  "rewrites": [
-    { "source": "/((?!assets/|icons/|manifest\\.json|favicon\\.).*)", "destination": "/index.html" }
+  "cleanUrls": false,
+  "trailingSlash": false,
+  "routes": [
+    { "handle": "filesystem" },
+    { "src": "/(.*)", "dest": "/index.html" }
   ]
 }

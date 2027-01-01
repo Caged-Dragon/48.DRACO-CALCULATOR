@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../backend/draco_models.dart';
 
 class DracoTokens extends ThemeExtension<DracoTokens> {

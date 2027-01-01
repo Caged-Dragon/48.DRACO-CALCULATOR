@@ -77,7 +77,7 @@ List<_Token> _tokenize(String input, Map<String, double>? variables) {
       }
       if (i < src.length &&
           (src[i] == 'E' ||
-              (src[i] == 'e' && i + 1 < src.length && RegExp(r'[0-9+-]').hasMatch(src[i + 1])))) {
+              (src[i] == 'e' && i + 1 < src.length && RegExp(r'[0-9+\-]').hasMatch(src[i + 1])))) {
         final next = (i + 1 < src.length) ? src[i + 1] : '';
         if (next == '+' || next == '-' || RegExp(r'[0-9]').hasMatch(next)) {
           buf.write(src[i++]);
@@ -214,12 +214,12 @@ String formatNumber(double value, {int maxDecimals = 10}) {
   final abs = value.abs();
   if (abs == 0 || abs < 1e-13) return '0';
   if (abs >= 1e12 || abs < 1e-7) {
-    return value.toStringAsExponential(6).replaceFirst(RegExp(r'.?0+e'), 'e');
+    return value.toStringAsExponential(6).replaceFirst(RegExp(r'\.?0+e'), 'e');
   }
-  final fixed = value.toStringAsFixed(maxDecimals).replaceFirst(RegExp(r'.?0+$'), '');
+  final fixed = value.toStringAsFixed(maxDecimals).replaceFirst(RegExp(r'\.?0+$'), '');
   final parts = fixed.split('.');
   final intPart = parts[0].replaceAllMapped(
-    RegExp(r'B(?=(d{3})+(?!d))'),
+    RegExp(r'\B(?=(\d{3})+(?!\d))'),
     (_) => ',',
   );
   return parts.length > 1 ? '$intPart.${parts[1]}' : intPart;
@@ -230,7 +230,7 @@ String formatConverterNumber(double value, {int maxDecimals = 4}) {
   final abs = value.abs();
   if (abs == 0) return '0';
   if (abs < math.pow(10, -maxDecimals) || abs >= 1e12) {
-    return value.toStringAsExponential(4).replaceFirst(RegExp(r'.?0+e'), 'e');
+    return value.toStringAsExponential(4).replaceFirst(RegExp(r'\.?0+e'), 'e');
   }
   return formatNumber(value, maxDecimals: maxDecimals);
 }
@@ -398,9 +398,13 @@ double convertUnit(double amount, UnitCategoryId categoryId, String fromUnitId, 
 
   if (categoryId == UnitCategoryId.temperature) {
     var celsius = amount;
-    if (fromUnitId == 'f') celsius = (amount - 32) * 5 / 9;
-    else if (fromUnitId == 'k') celsius = amount - 273.15;
-    else if (fromUnitId == 'r') celsius = (amount - 491.67) * 5 / 9;
+    if (fromUnitId == 'f') {
+      celsius = (amount - 32) * 5 / 9;
+    } else if (fromUnitId == 'k') {
+      celsius = amount - 273.15;
+    } else if (fromUnitId == 'r') {
+      celsius = (amount - 491.67) * 5 / 9;
+    }
 
     if (toUnitId == 'f') return celsius * 9 / 5 + 32;
     if (toUnitId == 'k') return celsius + 273.15;

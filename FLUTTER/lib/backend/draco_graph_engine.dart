@@ -81,7 +81,7 @@ const List<int> kGraphPalette = [
 
 String stripEquationPrefix(String raw) {
   final trimmed = raw.trim();
-  final match = RegExp(r'^(?:[a-zA-Z]s*(s*xs*)|[a-zA-Z])s*=s*(.+)$').firstMatch(trimmed);
+  final match = RegExp(r'^(?:[a-zA-Z]\s*\(\s*x\s*\)|[a-zA-Z])\s*=\s*(.+)$').firstMatch(trimmed);
   return match != null ? match.group(1)!.trim() : trimmed;
 }
 

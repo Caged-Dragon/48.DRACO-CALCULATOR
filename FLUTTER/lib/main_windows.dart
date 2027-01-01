@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'backend/draco_backend.dart';
 import 'backend/draco_prefs.dart';
 import 'frontends/windows/windows_app.dart';

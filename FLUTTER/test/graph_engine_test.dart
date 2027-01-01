@@ -8,7 +8,7 @@ void main() {
     expect(stripEquationPrefix('y = sin(x)'), 'sin(x)');
   });
 
-  test('samples valid curve and computes derivative f'(x)', () {
+  test('samples valid curve and computes derivative f\'(x)', () {
     const eq = GraphEquation(id: 'q1', expression: 'x^2', colorValue: 0xFFC2410C);
     final res = sampleEquations([eq], const GraphViewport(), AngleUnit.rad, derivativeEquationId: 'q1');
     expect(res.statuses['q1']?.ok, isTrue);

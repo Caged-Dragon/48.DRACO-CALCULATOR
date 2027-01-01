@@ -1,5 +1,5 @@
 import 'dart:ui' as ui;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import '../backend/draco_graph_engine.dart';
 import '../backend/draco_i18n.dart';
@@ -188,7 +188,7 @@ class _GraphingViewState extends State<GraphingView> {
           ),
           child: ListView.separated(
             itemCount: _equations.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 8),
+            separatorBuilder: (_, _) => const SizedBox(height: 8),
             itemBuilder: (context, idx) {
               final eq = _equations[idx];
               final status = sampled.statuses[eq.id];
@@ -322,7 +322,7 @@ class _GraphPlotPainter extends CustomPainter {
       ..color = tokens.surfaceBorder
       ..strokeWidth = 0.8;
     final axisPaint = Paint()
-      ..color = tokens.textMuted.withOpacity(0.65)
+      ..color = tokens.textMuted.withValues(alpha: 0.65)
       ..strokeWidth = 1.4;
 
     final xStep = ((vp.xMax - vp.xMin) / 8).clamp(0.5, 1000.0).roundToDouble();

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../backend/draco_backend.dart';
 import '../backend/draco_models.dart';
 import 'draco_theme.dart';
@@ -209,12 +209,12 @@ class _ClassicHomeViewState extends State<ClassicHomeView> {
                                 const SizedBox(height: 3),
                                 Text(
                                   widget.isTamil ? diag.reasonTa : diag.reason,
-                                  style: TextStyle(color: tokens.dangerText.withOpacity(0.92), fontSize: 11.5),
+                                  style: TextStyle(color: tokens.dangerText.withValues(alpha: 0.92), fontSize: 11.5),
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
                                   widget.isTamil ? diag.suggestionTa : diag.suggestion,
-                                  style: TextStyle(color: tokens.dangerText.withOpacity(0.85), fontSize: 11),
+                                  style: TextStyle(color: tokens.dangerText.withValues(alpha: 0.85), fontSize: 11),
                                 ),
                                 if (diag.suggestedExpression != null) ...[
                                   const SizedBox(height: 6),
@@ -243,6 +243,38 @@ class _ClassicHomeViewState extends State<ClassicHomeView> {
                             ),
                           ),
                   ),
+                  if (diag == null && b.error != null)
+                    Container(
+                      margin: const EdgeInsets.only(top: 4, bottom: 6),
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                      decoration: BoxDecoration(
+                        color: tokens.dangerBg,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: tokens.dangerBorder),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(Icons.info_outline_rounded, size: 16, color: tokens.dangerText),
+                          const SizedBox(width: 7),
+                          Expanded(
+                            child: Text(
+                              widget.isTamil
+                                  ? 'வெளிப்பாடு மிக நீளமாக உள்ளது. தொடர அதைச் சுருக்கவும்.'
+                                  : b.error!,
+                              style: TextStyle(color: tokens.dangerText, fontSize: 11.5),
+                            ),
+                          ),
+                          IconButton(
+                            visualDensity: VisualDensity.compact,
+                            padding: EdgeInsets.zero,
+                            constraints: const BoxConstraints(),
+                            tooltip: widget.isTamil ? 'மூடு' : 'Dismiss',
+                            onPressed: b.dismissError,
+                            icon: Icon(Icons.close_rounded, size: 15, color: tokens.dangerText),
+                          ),
+                        ],
+                      ),
+                    ),
 
                   const SizedBox(height: 6),
 

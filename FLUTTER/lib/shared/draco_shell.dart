@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import '../backend/draco_backend.dart';
 import '../backend/draco_i18n.dart';
@@ -170,6 +170,19 @@ class _DracoShellState extends State<DracoShell> {
     }
   }
 
+  void _keyboardToken(String token) {
+    if (_view != DracoView.home) return;
+    widget.backend.appendToken(token);
+  }
+
+  void _evaluateFromKeyboard() {
+    if (_view != DracoView.home) return;
+    widget.backend.evaluate(
+      origin: widget.platform,
+      mode: _sciOpen ? DracoCalcMode.scientific : DracoCalcMode.standard,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -184,9 +197,17 @@ class _DracoShellState extends State<DracoShell> {
         Widget shell = Scaffold(
           body: TiledLogoBackdrop(
             child: SafeArea(
-              child: Stack(
+              child: LayoutBuilder(
+                builder: (context, shellConstraints) {
+                  final showRail = shellConstraints.maxWidth >= 720;
+                  final expandedRail = shellConstraints.maxWidth >= 1080;
+                  final railWidth = expandedRail ? 176.0 : 64.0;
+                  final overlayLeft = showRail ? railWidth + 10.0 : 10.0;
+                  return Stack(
                 children: [
-                  Column(
+                  Padding(
+                    padding: EdgeInsets.only(left: showRail ? railWidth + 8 : 0),
+                    child: Column(
                     children: [
                       // Single Unified Header: Menu · Modes · Expand Sci <space> EN/தமிழ் · Theme/Mode
                       Padding(
@@ -203,17 +224,19 @@ class _DracoShellState extends State<DracoShell> {
                                 _modesOpen = false;
                               }),
                             ),
-                            const SizedBox(width: 6),
-                            _headerIconBtn(
-                              tokens: tokens,
-                              icon: Icons.grid_view_rounded,
-                              tooltip: s.modes,
-                              active: _modesOpen,
-                              onTap: () => setState(() {
-                                _modesOpen = !_modesOpen;
-                                _menuOpen = false;
-                              }),
-                            ),
+                            if (!showRail) ...[
+                              const SizedBox(width: 6),
+                              _headerIconBtn(
+                                tokens: tokens,
+                                icon: Icons.grid_view_rounded,
+                                tooltip: s.modes,
+                                active: _modesOpen,
+                                onTap: () => setState(() {
+                                  _modesOpen = !_modesOpen;
+                                  _menuOpen = false;
+                                }),
+                              ),
+                            ],
                             const SizedBox(width: 6),
                             _headerIconBtn(
                               tokens: tokens,
@@ -263,6 +286,22 @@ class _DracoShellState extends State<DracoShell> {
                       ),
                     ],
                   ),
+                  ),
+
+                  if (showRail)
+                    Positioned(
+                      left: 4,
+                      top: 4,
+                      bottom: 8,
+                      width: railWidth,
+                      child: _buildNavigationRail(
+                        tokens: tokens,
+                        strings: s,
+                        isTamil: isTa,
+                        width: railWidth,
+                        expanded: expandedRail,
+                      ),
+                    ),
 
                   // Backdrop scrim when overlay open
                   if (_menuOpen || _modesOpen || _historyOpen)
@@ -277,7 +316,7 @@ class _DracoShellState extends State<DracoShell> {
                   if (_menuOpen)
                     Positioned(
                       top: 56,
-                      left: 10,
+                      left: overlayLeft,
                       child: _FloatingMenuCard(
                         tokens: tokens,
                         children: [
@@ -323,7 +362,7 @@ class _DracoShellState extends State<DracoShell> {
                   if (_modesOpen)
                     Positioned(
                       top: 56,
-                      left: 54,
+                      left: overlayLeft + 44,
                       child: _FloatingMenuCard(
                         tokens: tokens,
                         width: 248,
@@ -361,7 +400,7 @@ class _DracoShellState extends State<DracoShell> {
                     Positioned(
                       top: 0,
                       bottom: 0,
-                      left: 0,
+                      left: showRail ? railWidth : 0,
                       child: HistoryDrawer(
                         backend: widget.backend,
                         strings: s,
@@ -376,6 +415,8 @@ class _DracoShellState extends State<DracoShell> {
                       ),
                     ),
                 ],
+              );
+                },
               ),
             ),
           ),
@@ -384,6 +425,37 @@ class _DracoShellState extends State<DracoShell> {
         if (widget.enableDesktopShortcuts) {
           shell = CallbackShortcuts(
             bindings: {
+              const SingleActivator(LogicalKeyboardKey.digit0): () => _keyboardToken('0'),
+              const SingleActivator(LogicalKeyboardKey.digit1): () => _keyboardToken('1'),
+              const SingleActivator(LogicalKeyboardKey.digit2): () => _keyboardToken('2'),
+              const SingleActivator(LogicalKeyboardKey.digit3): () => _keyboardToken('3'),
+              const SingleActivator(LogicalKeyboardKey.digit4): () => _keyboardToken('4'),
+              const SingleActivator(LogicalKeyboardKey.digit5): () => _keyboardToken('5'),
+              const SingleActivator(LogicalKeyboardKey.digit6): () => _keyboardToken('6'),
+              const SingleActivator(LogicalKeyboardKey.digit7): () => _keyboardToken('7'),
+              const SingleActivator(LogicalKeyboardKey.digit8): () => _keyboardToken('8'),
+              const SingleActivator(LogicalKeyboardKey.digit9): () => _keyboardToken('9'),
+              const SingleActivator(LogicalKeyboardKey.numpad0): () => _keyboardToken('0'),
+              const SingleActivator(LogicalKeyboardKey.numpad1): () => _keyboardToken('1'),
+              const SingleActivator(LogicalKeyboardKey.numpad2): () => _keyboardToken('2'),
+              const SingleActivator(LogicalKeyboardKey.numpad3): () => _keyboardToken('3'),
+              const SingleActivator(LogicalKeyboardKey.numpad4): () => _keyboardToken('4'),
+              const SingleActivator(LogicalKeyboardKey.numpad5): () => _keyboardToken('5'),
+              const SingleActivator(LogicalKeyboardKey.numpad6): () => _keyboardToken('6'),
+              const SingleActivator(LogicalKeyboardKey.numpad7): () => _keyboardToken('7'),
+              const SingleActivator(LogicalKeyboardKey.numpad8): () => _keyboardToken('8'),
+              const SingleActivator(LogicalKeyboardKey.numpad9): () => _keyboardToken('9'),
+              const SingleActivator(LogicalKeyboardKey.period): () => _keyboardToken('.'),
+              const SingleActivator(LogicalKeyboardKey.numpadDecimal): () => _keyboardToken('.'),
+              const SingleActivator(LogicalKeyboardKey.add): () => _keyboardToken('+'),
+              const SingleActivator(LogicalKeyboardKey.numpadAdd): () => _keyboardToken('+'),
+              const SingleActivator(LogicalKeyboardKey.minus): () => _keyboardToken('-'),
+              const SingleActivator(LogicalKeyboardKey.numpadSubtract): () => _keyboardToken('-'),
+              const SingleActivator(LogicalKeyboardKey.asterisk): () => _keyboardToken('×'),
+              const SingleActivator(LogicalKeyboardKey.numpadMultiply): () => _keyboardToken('×'),
+              const SingleActivator(LogicalKeyboardKey.slash): () => _keyboardToken('÷'),
+              const SingleActivator(LogicalKeyboardKey.numpadDivide): () => _keyboardToken('÷'),
+              const SingleActivator(LogicalKeyboardKey.equal): () => _evaluateFromKeyboard(),
               const SingleActivator(LogicalKeyboardKey.escape): () {
                 if (_focusedId != null) {
                   setState(() => _focusedId = null);
@@ -414,6 +486,120 @@ class _DracoShellState extends State<DracoShell> {
           child: shell,
         );
       },
+    );
+  }
+
+  Widget _buildNavigationRail({
+    required DracoTokens tokens,
+    required DracoStrings strings,
+    required bool isTamil,
+    required double width,
+    required bool expanded,
+  }) {
+    Widget destination((DracoView, String, String, IconData) entry) {
+      final active = _view == entry.$1;
+      final label = isTamil ? entry.$3 : entry.$2;
+      return Tooltip(
+        message: label,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: () => _selectView(entry.$1),
+          child: Container(
+            height: 42,
+            margin: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+            padding: EdgeInsets.symmetric(horizontal: expanded ? 10 : 0),
+            decoration: BoxDecoration(
+              color: active ? tokens.brandSoft : Colors.transparent,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: active ? tokens.brand.withValues(alpha: 0.45) : Colors.transparent),
+            ),
+            child: Row(
+              mainAxisAlignment: expanded ? MainAxisAlignment.start : MainAxisAlignment.center,
+              children: [
+                Icon(entry.$4, size: 19, color: active ? tokens.brand : tokens.textMuted),
+                if (expanded) ...[
+                  const SizedBox(width: 9),
+                  Expanded(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: active ? tokens.brand : tokens.textPrimary,
+                        fontSize: 11.5,
+                        fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      width: width,
+      decoration: BoxDecoration(
+        color: tokens.surface.withValues(alpha: 0.96),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: tokens.surfaceBorder),
+        boxShadow: const [BoxShadow(color: Color(0x1F000000), blurRadius: 14, offset: Offset(0, 6))],
+      ),
+      child: Column(
+        children: [
+          const SizedBox(height: 10),
+          Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(color: tokens.brandSoft, borderRadius: BorderRadius.circular(12)),
+            child: Icon(Icons.calculate_rounded, color: tokens.brand, size: 21),
+          ),
+          if (expanded) ...[
+            const SizedBox(height: 6),
+            Text('DRACO', style: TextStyle(color: tokens.textPrimary, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1.0)),
+          ],
+          const SizedBox(height: 10),
+          Divider(height: 1, color: tokens.surfaceBorder),
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.symmetric(vertical: 7),
+              children: _modesList.map(destination).toList(),
+            ),
+          ),
+          Divider(height: 1, color: tokens.surfaceBorder),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 7),
+            child: Tooltip(
+              message: strings.settings,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: () => _selectView(DracoView.settings),
+                child: Container(
+                  height: 42,
+                  margin: const EdgeInsets.symmetric(horizontal: 5),
+                  padding: EdgeInsets.symmetric(horizontal: expanded ? 10 : 0),
+                  decoration: BoxDecoration(
+                    color: _view == DracoView.settings ? tokens.brandSoft : Colors.transparent,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: expanded ? MainAxisAlignment.start : MainAxisAlignment.center,
+                    children: [
+                      Icon(Icons.settings_rounded, size: 19, color: _view == DracoView.settings ? tokens.brand : tokens.textMuted),
+                      if (expanded) ...[
+                        const SizedBox(width: 9),
+                        Text(strings.settings, style: TextStyle(color: tokens.textPrimary, fontSize: 11.5)),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'draco_models.dart';
 
@@ -29,7 +29,7 @@ class DracoPrefs extends ChangeNotifier {
       if (ap != null) appearanceMode = DracoAppearanceMode.values.byName(ap);
       if (lg != null) language = DracoLanguage.values.byName(lg);
       reducedMotion = sp.getBool(_kReducedMotion) ?? false;
-      textScale = (sp.getDouble(_kTextScale) ?? 1.0).clamp(0.85, 1.35);
+      textScale = (sp.getDouble(_kTextScale) ?? 1.0).clamp(0.85, 1.35).toDouble();
       notifyListeners();
     } catch (_) {
       // Keep safe defaults
@@ -52,7 +52,8 @@ class DracoPrefs extends ChangeNotifier {
   bool isTamil(BuildContext context) {
     if (language == DracoLanguage.ta) return true;
     if (language == DracoLanguage.en) return false;
-    return Localizations.localeOf(context).languageCode.toLowerCase().startsWith('ta');
+    // MaterialApp declares only English locales, so ask the device instead.
+    return View.of(context).platformDispatcher.locale.languageCode == 'ta';
   }
 
   ThemeMode get themeMode => switch (appearanceMode) {
@@ -86,7 +87,7 @@ class DracoPrefs extends ChangeNotifier {
   }
 
   void setTextScale(double value) {
-    textScale = value.clamp(0.85, 1.35);
+    textScale = value.clamp(0.85, 1.35).toDouble();
     _persist();
     notifyListeners();
   }
