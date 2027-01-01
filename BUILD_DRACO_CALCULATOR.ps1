@@ -125,12 +125,16 @@ $AppVersion = $VersionLine.Matches[0].Groups[1].Value
 
 $DownloadRoot = Join-Path $WebOutputRoot 'downloads'
 New-Item -ItemType Directory -Path $DownloadRoot -Force | Out-Null
-$AndroidInstallerPath = Join-Path $DownloadRoot 'DRACO-CALCULATOR.apk'
+$Apks = @(
+    @{ Key = 'android';     File = 'DRACO-CALCULATOR-arm64.apk'; Abi = 'arm64-v8a' },
+    @{ Key = 'android32';   File = 'DRACO-CALCULATOR-arm32.apk'; Abi = 'armeabi-v7a' },
+    @{ Key = 'androidLite'; File = 'DRACO-CALCULATOR-lite.apk';  Abi = $null })
+$InstallerNames = @($Apks | ForEach-Object { $_.File }) + 'DRACO-CALCULATOR-DESKTOP.exe'
 $WindowsInstallerPath = Join-Path $DownloadRoot 'DRACO-CALCULATOR-DESKTOP.exe'
 
-# Keep WEB/downloads limited to the two named installer artifacts plus its manifest.
+# Keep WEB/downloads limited to the named installer artifacts plus its manifest.
 Get-ChildItem -LiteralPath $DownloadRoot -File -ErrorAction SilentlyContinue |
-    Where-Object { $_.Name -match '\.(apk|exe)$' -and $_.Name -notin @('DRACO-CALCULATOR.apk', 'DRACO-CALCULATOR-DESKTOP.exe') } |
+    Where-Object { $_.Name -match '\.(apk|exe)$' -and $_.Name -notin $InstallerNames } |
     Remove-Item -Force
 
 # -----------------------------------------------------------------------------
@@ -214,25 +218,47 @@ if ($Target -in @('All', 'Android')) {
 
     Push-Location $FlutterRoot
     try {
-        Invoke-Flutter -Arguments @('build', 'apk', '--release', '-t', 'lib/main_android.dart') -StepName 'Build Android APK'
+        Invoke-Flutter -Arguments @('build', 'apk', '--release', '--split-per-abi', '--target-platform', 'android-arm,android-arm64', '--split-debug-info=build/symbols', '-t', 'lib/main_android.dart') -StepName 'Build Android APK'
     }
     finally {
         Pop-Location
     }
 
-    $AndroidOutput = Join-Path $FlutterBuildRoot 'app\outputs'
-    $ApkSource = Join-Path $AndroidOutput 'flutter-apk\app-release.apk'
-    if (-not (Test-Path -LiteralPath $ApkSource -PathType Leaf)) { throw "Android APK was not produced: $ApkSource" }
+    $ApkRoot = Join-Path $FlutterBuildRoot 'app\outputs\flutter-apk'
+    foreach ($apk in $Apks) {
+        $published = Join-Path $DownloadRoot $apk.File
+        if (Test-Path -LiteralPath $published) { Remove-Item -LiteralPath $published -Force }
+    }
 
     if ($hasProductionSigning) {
-        Copy-Item -LiteralPath $ApkSource -Destination $AndroidInstallerPath -Force
-        Write-Host "Production-signed Android installer: $AndroidInstallerPath" -ForegroundColor Green
+        foreach ($apk in ($Apks | Where-Object { $_.Abi })) {
+            $built = Join-Path $ApkRoot "app-$($apk.Abi)-release.apk"
+            if (-not (Test-Path -LiteralPath $built)) { throw "Android APK was not produced: $built" }
+            Copy-Item -LiteralPath $built -Destination (Join-Path $DownloadRoot $apk.File) -Force
+        }
+
+        # Lite: a small WebView app, built with the Gradle wrapper Flutter just created.
+        if (-not $env:JAVA_HOME) {
+            $studioJava = Join-Path $env:ProgramFiles 'Android\Android Studio\jbr'
+            if (Test-Path -LiteralPath $studioJava) { $env:JAVA_HOME = $studioJava }
+        }
+        $LiteRoot = Join-Path $ProjectRoot 'LITE'
+        Copy-Item -LiteralPath (Join-Path $FlutterRoot 'android\local.properties') -Destination $LiteRoot -Force
+        $env:DRACO_CALCULATOR_KEY_PROPERTIES = $AndroidKeyProperties
+        Write-Host "`n==> Build Android Lite APK" -ForegroundColor Cyan
+        & (Join-Path $FlutterRoot 'android\gradlew.bat') -p $LiteRoot assembleRelease
+        if ($LASTEXITCODE -ne 0) { throw 'Lite APK build failed.' }
+        Copy-Item -LiteralPath (Join-Path $LiteRoot 'build\outputs\apk\release\lite-release.apk') `
+            -Destination (Join-Path $DownloadRoot 'DRACO-CALCULATOR-lite.apk') -Force
+        Remove-Item -LiteralPath (Join-Path $LiteRoot 'build'), (Join-Path $LiteRoot '.gradle') -Recurse -Force -ErrorAction SilentlyContinue
+        foreach ($apk in $Apks) {
+            $size = (Get-Item -LiteralPath (Join-Path $DownloadRoot $apk.File)).Length / 1MB
+            Write-Host ("  {0}: {1:N1} MB" -f $apk.File, $size) -ForegroundColor Green
+        }
     }
     else {
-        if (Test-Path -LiteralPath $AndroidInstallerPath) { Remove-Item -LiteralPath $AndroidInstallerPath -Force }
         $KeepOutputs = $true
-        Write-Warning "Test APK kept at $ApkSource"
-        Write-Warning 'Debug-signed APK was built for local testing only and was not copied into WEB.'
+        Write-Warning "Debug-signed test APKs kept in $ApkRoot (not copied into WEB, Lite not built)."
     }
 }
 
@@ -334,15 +360,16 @@ Filename: "{app}\{#AppExeName}"; Description: "Launch Draco Calculator"; Flags: 
     if (Test-Path -LiteralPath $WindowsStageRoot) { Remove-Item -LiteralPath $WindowsStageRoot -Recurse -Force }
 }
 
-# Publish availability only for the exact two installer filenames in WEB/downloads.
-$WindowsReady = Test-Path -LiteralPath $WindowsInstallerPath -PathType Leaf
-$AndroidReady = Test-Path -LiteralPath $AndroidInstallerPath -PathType Leaf
-$InstallerManifest = @{
-    publisher = 'CAGED_DRAGON'
-    windows = @{ available = [bool]$WindowsReady; file = 'DRACO-CALCULATOR-DESKTOP.exe'; message = $(if ($WindowsReady) { 'Windows 64-bit installer ready' } else { 'Windows installer is not built yet. Install Inno Setup 6 and run the Windows build.' }) }
-    android = @{ available = [bool]$AndroidReady; file = 'DRACO-CALCULATOR.apk'; message = $(if ($AndroidReady) { 'Production-signed Android APK ready' } else { 'A production-signed APK is not available. Configure PRODUCT_KEYS\DRACO-CALCULATOR\key.properties and rebuild.' }) }
-} | ConvertTo-Json -Depth 5
-Set-Content -LiteralPath (Join-Path $DownloadRoot 'installers.json') -Value $InstallerManifest -Encoding UTF8
+# Tell the website which installers exist and how big they are.
+$InstallerManifest = [ordered]@{ publisher = 'CAGED_DRAGON' }
+$entries = @(@{ Key = 'windows'; File = 'DRACO-CALCULATOR-DESKTOP.exe' }) + $Apks
+foreach ($entry in $entries) {
+    $path = Join-Path $DownloadRoot $entry.File
+    $ready = Test-Path -LiteralPath $path -PathType Leaf
+    $size = if ($ready) { [Math]::Round((Get-Item -LiteralPath $path).Length / 1MB, 1) } else { 0 }
+    $InstallerManifest[$entry.Key] = @{ available = [bool]$ready; file = $entry.File; sizeMB = $size }
+}
+$InstallerManifest | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $DownloadRoot 'installers.json') -Encoding UTF8
 
 # Remove build/ and .dart_tool/ (hundreds of MB, including the second copy of the website).
 if (-not $KeepOutputs) {
@@ -355,6 +382,6 @@ Write-Host ''
 Write-Host 'DRACO CALCULATOR BUILD FINISHED' -ForegroundColor Green
 Write-Host "Project:       $ProjectRoot"
 Write-Host "Web output:    $WebOutputRoot"
-Write-Host "Installers:    $DownloadRoot (only the two named installer files)"
+Write-Host "Installers:    $DownloadRoot (named installer files only)"
 Write-Host "Signing keys:  $KeyRoot"
 Write-Host 'Keep the PRODUCT_KEYS folder private. Never commit or share key.properties or keystore files.'

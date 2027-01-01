@@ -1,13 +1,23 @@
 ﻿{
     "publisher":  "CAGED_DRAGON",
-    "android":  {
-                    "message":  "Production-signed Android APK ready",
-                    "file":  "DRACO-CALCULATOR.apk",
-                    "available":  true
-                },
     "windows":  {
-                    "message":  "Windows 64-bit installer ready",
+                    "sizeMB":  11,
                     "file":  "DRACO-CALCULATOR-DESKTOP.exe",
                     "available":  true
-                }
+                },
+    "android":  {
+                    "sizeMB":  8.5,
+                    "file":  "DRACO-CALCULATOR-arm64.apk",
+                    "available":  true
+                },
+    "android32":  {
+                      "sizeMB":  8,
+                      "file":  "DRACO-CALCULATOR-arm32.apk",
+                      "available":  true
+                  },
+    "androidLite":  {
+                        "sizeMB":  0.1,
+                        "file":  "DRACO-CALCULATOR-lite.apk",
+                        "available":  true
+                    }
 }

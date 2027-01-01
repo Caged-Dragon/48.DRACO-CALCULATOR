@@ -56,8 +56,10 @@ key.properties
 *.msi
 *.msix
 *.zip
-# The only two installers the website serves
-!WEB/downloads/DRACO-CALCULATOR.apk
+# The only installers the website serves
+!WEB/downloads/DRACO-CALCULATOR-arm64.apk
+!WEB/downloads/DRACO-CALCULATOR-arm32.apk
+!WEB/downloads/DRACO-CALCULATOR-lite.apk
 !WEB/downloads/DRACO-CALCULATOR-DESKTOP.exe
 
 # ---------------- Editors, OS, logs ----------------
@@ -71,3 +73,7 @@ Desktop.ini
 *.log
 *.tmp
 *.bak
+
+# ---------------- Lite app ----------------
+LITE/.gradle/
+LITE/local.properties
