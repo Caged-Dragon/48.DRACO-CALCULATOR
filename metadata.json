@@ -1,0 +1,8 @@
+{
+  "name": "Remix Draco Calculator",
+  "description": "Multi-platform calculator suite with isolated Windows, Android, and Web frontends powered by a shared calculation engine, plus an exportable Flutter project blueprint.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

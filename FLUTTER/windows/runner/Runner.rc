@@ -1,0 +1,29 @@
+#include "resource.h"
+#include <windows.h>
+
+IDI_APP_ICON ICON "resources\\app_icon.ico"
+
+1 VERSIONINFO
+ FILEVERSION 4,0,0,4
+ PRODUCTVERSION 4,0,0,4
+ FILEOS VOS_NT_WINDOWS32
+ FILETYPE VFT_APP
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "040904e4"
+    BEGIN
+      VALUE "CompanyName", "CAGED_DRAGON"
+      VALUE "FileDescription", "Draco Calculator"
+      VALUE "FileVersion", "4.0.0.4"
+      VALUE "InternalName", "draco_calculator"
+      VALUE "OriginalFilename", "draco_calculator.exe"
+      VALUE "ProductName", "Draco Calculator"
+      VALUE "ProductVersion", "4.0.0.4"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x409, 1252
+  END
+END
