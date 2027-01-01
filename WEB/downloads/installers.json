@@ -1,13 +1,13 @@
 ﻿{
     "publisher":  "CAGED_DRAGON",
     "android":  {
-                    "message":  "A production-signed APK is not available. Configure PRODUCT_KEYS\\DRACO-CALCULATOR\\key.properties and rebuild.",
+                    "message":  "Production-signed Android APK ready",
                     "file":  "DRACO-CALCULATOR.apk",
-                    "available":  false
+                    "available":  true
                 },
     "windows":  {
-                    "message":  "Windows installer is not built yet. Install Inno Setup 6 and run the Windows build.",
+                    "message":  "Windows 64-bit installer ready",
                     "file":  "DRACO-CALCULATOR-DESKTOP.exe",
-                    "available":  false
+                    "available":  true
                 }
 }

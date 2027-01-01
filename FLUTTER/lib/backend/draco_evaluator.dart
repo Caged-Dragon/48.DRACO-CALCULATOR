@@ -213,10 +213,12 @@ String formatNumber(double value, {int maxDecimals = 10}) {
   }
   final abs = value.abs();
   if (abs == 0 || abs < 1e-13) return '0';
-  if (abs >= 1e12 || abs < 1e-7) {
+  if (abs >= 1e15 || abs < 1e-7) {
     return value.toStringAsExponential(6).replaceFirst(RegExp(r'\.?0+e'), 'e');
   }
-  final fixed = value.toStringAsFixed(maxDecimals).replaceFirst(RegExp(r'\.?0+$'), '');
+  // Above 1e12 a double no longer carries more than a few decimals.
+  final decimals = abs >= 1e12 ? math.min(maxDecimals, 2) : maxDecimals;
+  final fixed = value.toStringAsFixed(decimals).replaceFirst(RegExp(r'\.?0+$'), '');
   final parts = fixed.split('.');
   final intPart = parts[0].replaceAllMapped(
     RegExp(r'\B(?=(\d{3})+(?!\d))'),

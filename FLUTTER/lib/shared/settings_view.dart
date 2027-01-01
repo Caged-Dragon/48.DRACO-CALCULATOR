@@ -428,7 +428,7 @@ class _SettingsViewState extends State<SettingsView> {
             _sectionTitle(s.about, tokens),
             ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: Icon(Icons.calculate_rounded, color: tokens.brand),
+              leading: Image.asset('ASSETS/APP_ICON.PNG', width: 40, height: 40),
               title: const Text('Draco Calculator'),
               subtitle: const Text('Version 5.0.0 · Offline-first calculator'),
             ),

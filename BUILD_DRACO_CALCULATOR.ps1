@@ -281,6 +281,10 @@ if ($Target -in @('All', 'Windows')) {
     if (-not $Iscc) {
         $KnownIscc = Join-Path ([Environment]::GetFolderPath('ProgramFilesX86')) 'Inno Setup 6\ISCC.exe'
         if (Test-Path -LiteralPath $KnownIscc -PathType Leaf) { $Iscc = $KnownIscc }
+        if (-not $Iscc) {
+            $UserIscc = Join-Path $env:LOCALAPPDATA 'Programs\Inno Setup 6\ISCC.exe'
+            if (Test-Path -LiteralPath $UserIscc) { $Iscc = $UserIscc }
+        }
     }
     if ($Iscc) {
         $IssPath = Join-Path $env:TEMP 'DracoCalculator-Setup.iss'
@@ -297,6 +301,7 @@ AppVersion={#AppVersion}
 AppPublisher={#AppPublisher}
 DefaultDirName={autopf}\CAGED_DRAGON\Draco Calculator
 DefaultGroupName=Draco Calculator
+SetupIconFile=APP_ICON_PATH
 OutputDir=.
 OutputBaseFilename=DRACO-CALCULATOR-DESKTOP
 Compression=lzma2
@@ -313,7 +318,7 @@ Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription:
 [Run]
 Filename: "{app}\{#AppExeName}"; Description: "Launch Draco Calculator"; Flags: postinstall nowait skipifsilent
 '@
-        $Iss = $Iss.Replace('WINDOWS_STAGE', $WindowsStageRoot.Replace('\','/')).Replace('APP_VERSION', $AppVersion).Replace('OutputDir=.', ('OutputDir=' + $DownloadRoot.Replace('\','/')))
+        $Iss = $Iss.Replace('WINDOWS_STAGE', $WindowsStageRoot.Replace('\','/')).Replace('APP_VERSION', $AppVersion).Replace('APP_ICON_PATH', (Join-Path $FlutterRoot 'windows\runner\resources\app_icon.ico')).Replace('OutputDir=.', ('OutputDir=' + $DownloadRoot.Replace('\','/')))
         Set-Content -LiteralPath $IssPath -Value $Iss -Encoding UTF8
         & $Iscc $IssPath
         if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $SetupOutput -PathType Leaf)) {

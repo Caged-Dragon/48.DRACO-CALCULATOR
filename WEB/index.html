@@ -11,11 +11,17 @@
   <meta name="publisher" content="CAGED_DRAGON" />
   <title>Draco Calculator | CAGED_DRAGON</title>
   <link rel="icon" type="image/png" href="favicon.png" />
-  <link rel="apple-touch-icon" href="icons/Icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Draco Calculator | CAGED_DRAGON" />
+  <meta property="og:description" content="Scientific, graphing and converter calculator." />
+  <meta property="og:url" content="https://YOUR-SITE-ADDRESS/" />
+  <meta property="og:image" content="https://YOUR-SITE-ADDRESS/og-image.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="manifest" href="manifest.json" />
   <style>
     :root { color-scheme: dark; --dc-accent: #f97316; --dc-panel: #151b25; --dc-border: #344052; }
-    #dc-install-trigger { position: fixed; z-index: 9998; right: max(18px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom)); border: 0; border-radius: 999px; padding: 13px 19px; color: #fff; background: linear-gradient(135deg,#f97316,#c2410c); box-shadow: 0 8px 28px #0008; font: 700 14px/1.2 system-ui,sans-serif; cursor: pointer; }
+    #dc-install-trigger { position: fixed; z-index: 9998; top: max(8px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); height: 36px; white-space: nowrap; border: 0; border-radius: 999px; padding: 0 12px; color: #fff; background: linear-gradient(135deg,#f97316,#c2410c); box-shadow: 0 8px 28px #0008; font: 700 13px/1.2 system-ui,sans-serif; cursor: pointer; }
     #dc-install-trigger:focus-visible, #dc-install-dialog button:focus-visible, #dc-install-dialog a:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
     #dc-install-dialog { width: min(92vw, 440px); max-width: 440px; padding: 0; border: 1px solid var(--dc-border); border-radius: 22px; color: #edf2f8; background: var(--dc-panel); box-shadow: 0 24px 80px #000a; font: 15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif; }
     #dc-install-dialog::backdrop { background: #050912bd; backdrop-filter: blur(4px); }
@@ -34,12 +40,20 @@
     .dc-install-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 13px 24px 18px; border-top: 1px solid #344052; color: #8e9bad; font-size: 11px; }
     .dc-install-close { padding: 8px 14px; border: 1px solid #445168; border-radius: 10px; color: #e2e8f0; background: transparent; font: inherit; cursor: pointer; }
     @media (prefers-reduced-motion: no-preference) { #dc-install-dialog[open] { animation: dc-pop .16s ease-out; } @keyframes dc-pop { from { opacity: 0; transform: translateY(8px) scale(.985); } to { opacity: 1; transform: none; } } }
+    #dc-install-logo { display: block; width: 72px; height: 72px; margin-bottom: 10px; }
+    #dc-splash { position: fixed; inset: 0; display: grid; place-items: center; background: #0D1117; }
+    #dc-splash img { width: min(40vw, 180px); }
+    @media (max-width: 359px) { #dc-install-trigger { font-size: 11px !important; padding: 0 7px; } }
+    @media (display-mode: standalone) { #dc-install-trigger { display: none; } }
   </style>
 </head>
 <body>
+  <div id="dc-splash"><img src="icons/Icon-512.png" alt="Draco Calculator" /></div>
+  <script>window.addEventListener('flutter-first-frame', () => document.getElementById('dc-splash')?.remove());</script>
   <button id="dc-install-trigger" type="button" aria-haspopup="dialog" aria-controls="dc-install-dialog">↓ Install app</button>
   <dialog id="dc-install-dialog" aria-labelledby="dc-install-title">
     <div class="dc-install-head">
+      <img id="dc-install-logo" src="icons/Icon-192.png" alt="Draco Calculator logo" />
       <div class="dc-install-kicker">CAGED_DRAGON</div>
       <h1 id="dc-install-title" class="dc-install-title">Install Draco Calculator</h1>
       <p class="dc-install-copy">Choose your device. We’ll download the matching CAGED_DRAGON installer.</p>

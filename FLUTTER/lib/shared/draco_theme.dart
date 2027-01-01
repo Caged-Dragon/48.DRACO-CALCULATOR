@@ -6,7 +6,6 @@ class DracoTokens extends ThemeExtension<DracoTokens> {
   final Color surfaceElevated;
   final Color surfaceBorder;
   final Color backdropBase;
-  final Color backdropEmblem;
   final Color brand;
   final Color brandHover;
   final Color brandSoft;
@@ -26,7 +25,6 @@ class DracoTokens extends ThemeExtension<DracoTokens> {
     required this.surfaceElevated,
     required this.surfaceBorder,
     required this.backdropBase,
-    required this.backdropEmblem,
     required this.brand,
     required this.brandHover,
     required this.brandSoft,
@@ -51,7 +49,6 @@ class DracoTokens extends ThemeExtension<DracoTokens> {
     Color? surfaceElevated,
     Color? surfaceBorder,
     Color? backdropBase,
-    Color? backdropEmblem,
     Color? brand,
     Color? brandHover,
     Color? brandSoft,
@@ -71,7 +68,6 @@ class DracoTokens extends ThemeExtension<DracoTokens> {
         surfaceElevated: surfaceElevated ?? this.surfaceElevated,
         surfaceBorder: surfaceBorder ?? this.surfaceBorder,
         backdropBase: backdropBase ?? this.backdropBase,
-        backdropEmblem: backdropEmblem ?? this.backdropEmblem,
         brand: brand ?? this.brand,
         brandHover: brandHover ?? this.brandHover,
         brandSoft: brandSoft ?? this.brandSoft,
@@ -95,7 +91,6 @@ class DracoTokens extends ThemeExtension<DracoTokens> {
       surfaceElevated: Color.lerp(surfaceElevated, other.surfaceElevated, t)!,
       surfaceBorder: Color.lerp(surfaceBorder, other.surfaceBorder, t)!,
       backdropBase: Color.lerp(backdropBase, other.backdropBase, t)!,
-      backdropEmblem: Color.lerp(backdropEmblem, other.backdropEmblem, t)!,
       brand: Color.lerp(brand, other.brand, t)!,
       brandHover: Color.lerp(brandHover, other.brandHover, t)!,
       brandSoft: Color.lerp(brandSoft, other.brandSoft, t)!,
@@ -123,7 +118,6 @@ DracoTokens buildTokens(DracoThemeFamily family, Brightness brightness) {
       surfaceElevated: isDraco ? const Color(0xFF231915) : const Color(0xFF1D2129),
       surfaceBorder: isDraco ? const Color(0x40FB923C) : const Color(0x24FFFFFF),
       backdropBase: isDraco ? const Color(0xFF0D0A09) : const Color(0xFF0D1117),
-      backdropEmblem: isDraco ? const Color(0x18F97316) : const Color(0x10FFFFFF),
       brand: isDraco ? const Color(0xFFF97316) : const Color(0xFFEA580C),
       brandHover: isDraco ? const Color(0xFFFB923C) : const Color(0xFFC2410C),
       brandSoft: const Color(0x2BF97316),
@@ -145,7 +139,6 @@ DracoTokens buildTokens(DracoThemeFamily family, Brightness brightness) {
     surfaceElevated: isDraco ? const Color(0xFFFFF4EA) : const Color(0xFFF4F6FA),
     surfaceBorder: isDraco ? const Color(0x38EA580C) : const Color(0x1F0F172A),
     backdropBase: isDraco ? const Color(0xFFF7EFE6) : const Color(0xFFEEF2F6),
-    backdropEmblem: isDraco ? const Color(0x16C2410C) : const Color(0x0D0F172A),
     brand: isDraco ? const Color(0xFFC2410C) : const Color(0xFFEA580C),
     brandHover: const Color(0xFF9A3412),
     brandSoft: const Color(0x1FC2410C),

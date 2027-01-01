@@ -3,6 +3,10 @@ import 'package:draco_calculator/backend/draco_evaluator.dart';
 import 'package:draco_calculator/backend/draco_models.dart';
 
 void main() {
+  test('large whole results are shown in full', () {
+    expect(evaluateExpression('358312+29643436643455').formatted, '29,643,437,001,767');
+  });
+
   test('basic arithmetic and precedence', () {
     expect(evaluateExpression('2+3×4').value, 14);
     expect(evaluateExpression('(2+3)×4').value, 20);
